@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mitten Coldwater — Printable River Field Map Sheet</title>
+    <style>
+      :root {
+        --ink: #0f172a;
+        --ink-muted: #475569;
+        --paper: #ffffff;
+        --panel: #f8fafc;
+        --border: #cbd5e1;
+        --forest: #0f3d2e;
+        --forest-soft: #e6f4ee;
+        --river: #0284c7;
+        --amber: #b45309;
+        --page-w: 17in;
+        --page-h: 11in;
+      }
+
+      body.size-letter {
+        --page-w: 11in;
+        --page-h: 8.5in;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #e2e8f0;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Screen-only print controls */
+      .print-toolbar {
+        max-width: var(--page-w);
+        margin: 0 auto 14px auto;
+        padding: 10px 14px;
+        background: #0f2d24;
+        color: #f8fafc;
+        border-radius: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .print-toolbar button {
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .print-toolbar button.active,
+      .print-toolbar button.primary {
+        background: #10b981;
+        color: #052e16;
+        border-color: #10b981;
+      }
+
+      /* Sheet container */
+      .sheet {
+        width: var(--page-w);
+        height: var(--page-h);
+        margin: 0 auto 20px auto;
+        background: var(--paper);
+        padding: 0.35in;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+      }
+      .sheet:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      /* Header */
+      .masthead {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        border-bottom: 2.5px solid var(--forest);
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .brand-kicker {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--forest);
+      }
+      .river-title {
+        margin: 2px 0 0 0;
+        font-size: 24px;
+        line-height: 1.1;
+        font-weight: 900;
+        color: var(--ink);
+      }
+      .river-subtitle {
+        margin: 2px 0 0 0;
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+      .meta-pills {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .pill {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 800;
+        border: 1px solid var(--border);
+        background: var(--panel);
+      }
+      .pill.verified {
+        background: var(--forest);
+        color: #ffffff;
+        border-color: var(--forest);
+      }
+      .pill.hygiene {
+        background: #fef3c7;
+        color: #78350f;
+        border-color: #f59e0b;
+      }
+
+      /* Page 1 Grid */
+      .page1-body {
+        display: grid;
+        grid-template-columns: 1fr 3.6in;
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+      }
+      body.size-letter .page1-body {
+        grid-template-columns: 1fr 2.75in;
+      }
+
+      .map-frame {
+        position: relative;
+        border: 2px solid var(--forest);
+        border-radius: 8px;
+        background: linear-gradient(180deg, #f0f9f4 0%, #f8fafc 100%);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px;
+      }
+      .map-bg-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        display: none;
+      }
+      .map-bg-img.loaded {
+        display: block;
+      }
+      .map-placeholder-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .map-placeholder-overlay.hidden {
+        display: none;
+      }
+      .map-watermark {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--forest);
+        background: rgba(255, 255, 255, 0.9);
+        border: 1.5px dashed var(--forest);
+        border-radius: 8px;
+        padding: 12px 16px;
+        max-width: 460px;
+      }
+      .map-corners {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .compass-badge {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 8px;
+        text-align: center;
+        font-size: 9px;
+        font-weight: 800;
+      }
+      .scale-bar-box {
+        position: relative;
+        z-index: 2;
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 9px;
+        font-weight: 700;
+      }
+      .scale-track {
+        display: flex;
+        width: 140px;
+        height: 6px;
+        border: 1px solid var(--ink);
+        margin-top: 3px;
+      }
+      .scale-track span:nth-child(odd) {
+        flex: 1;
+        background: var(--ink);
+      }
+      .scale-track span:nth-child(even) {
+        flex: 1;
+        background: #ffffff;
+      }
+
+      /* Sidebar Legends */
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+      }
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 8px 10px;
+        background: var(--panel);
+      }
+      .card h3 {
+        margin: 0 0 5px 0;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--forest);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 3px;
+      }
+      .legend-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 8px;
+        font-size: 10px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .line-swatch {
+        width: 18px;
+        height: 4px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .box-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        border: 1px solid rgba(15, 23, 42, 0.25);
+        flex-shrink: 0;
+      }
+      .dot-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      /* QR Box */
+      .qr-row {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .qr-placeholder {
+        width: 64px;
+        height: 64px;
+        border: 1.5px solid var(--ink);
+        border-radius: 4px;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8px;
+        font-weight: 800;
+        text-align: center;
+        color: var(--ink-muted);
+      }
+
+      /* Page 2 Layout */
+      .page2-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+      }
+      .col-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 4px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--forest-soft);
+        color: var(--forest);
+        font-weight: 800;
+        font-size: 9.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .tier-badge {
+        display: inline-block;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 9px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+      .tier-a {
+        background: #15803d;
+      }
+      .tier-b {
+        background: #0369a1;
+      }
+      .tier-c {
+        background: #64748b;
+      }
+      .unverified-tag {
+        display: inline-block;
+        margin-top: 2px;
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 8.5px;
+        font-weight: 700;
+      }
+
+      /* Catch Log Strip */
+      .catch-log-table td {
+        height: 22px;
+        background: #ffffff;
+      }
+
+      /* Compact US Letter overrides so 2 pages never spill */
+      body.size-letter .sheet {
+        padding: 0.25in;
+      }
+      body.size-letter .river-title {
+        font-size: 18px;
+      }
+      body.size-letter .card {
+        padding: 5px 7px;
+      }
+      body.size-letter .sidebar,
+      body.size-letter .col-stack {
+        gap: 6px;
+      }
+      body.size-letter table {
+        font-size: 8.2px;
+      }
+      body.size-letter th,
+      body.size-letter td {
+        padding: 2.5px 4px;
+      }
+      body.size-letter .legend-grid {
+        font-size: 8.5px;
+        gap: 2px 6px;
+      }
+      body.size-letter .catch-log-table td {
+        height: 15px;
+      }
+
+      /* Attribution Footer */
+      .sheet-footer {
+        margin-top: 8px;
+        padding-top: 5px;
+        border-top: 1.5px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 8.5px;
+        color: var(--ink-muted);
+      }
+
+      @page {
+        margin: 0;
+      }
+
+      @media print {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          background: #ffffff;
+        }
+        .print-toolbar {
+          display: none !important;
+        }
+        .sheet {
+          margin: 0;
+          box-shadow: none;
+          width: var(--page-w);
+          height: var(--page-h);
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+        #page-1 {
+          page-break-after: always;
+          break-after: page;
+        }
+        #page-2 {
+          page-break-after: auto;
+          break-after: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Screen-only controls -->
+    <div class="print-toolbar">
+      <div>
+        <strong>Mitten Coldwater</strong> · Printable 2-Page River Field Sheet Template
+        <span id="loaded-slug-label" style="opacity: 0.8; margin-left: 8px"></span>
+      </div>
+      <div style="display: flex; gap: 6px; align-items: center">
+        <button id="btn-tabloid" class="active" type="button" onclick="setSheetSize('tabloid')">
+          11×17&quot; Tabloid
+        </button>
+        <button id="btn-letter" type="button" onclick="setSheetSize('letter')">
+          8.5×11&quot; Letter
+        </button>
+        <button class="primary" type="button" onclick="window.print()">Export / Print PDF</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: RIVER CORRIDOR MAP, LEGENDS, ACCESS SYMBOLS, QR & ATTRIBUTION -->
+    <!-- ===================================================================== -->
+    <section class="sheet" id="page-1">
+      <header class="masthead">
+        <div>
+          <div class="brand-kicker">Mitten Coldwater · Michigan Printable Field Map</div>
+          <h1 class="river-title" data-field="title">South Branch Kalamazoo River</h1>
+          <p class="river-subtitle" data-field="subtitle">
+            Groundwater-Influenced Southern Michigan Sand &amp; Gravel Trout Stream
+          </p>
+        </div>
+        <div class="meta-pills">
+          <span class="pill" data-field="counties">Calhoun · Jackson · Hillsdale Co.</span>
+          <span class="pill" data-field="huc8">HUC-8: 04050003</span>
+          <span class="pill hygiene">Public / Private Shading Only (No Tax-Parcel PII)</span>
+          <span class="pill verified" data-field="verifiedBadge">DNR Regs Verified: 2026</span>
+        </div>
+      </header>
+
+      <div class="page1-body">
+        <!-- Map Corridor Frame -->
+        <div class="map-frame">
+          <img id="corridor-map-img" class="map-bg-img" alt="Clean river corridor map" />
+          <div class="map-corners">
+            <div class="compass-badge">
+              <div style="font-size: 14px; line-height: 1">▲</div>
+              <div>N</div>
+            </div>
+            <div class="compass-badge" style="text-align: right">
+              <div data-field="bboxLabel">BBOX: -84.98, 41.98 → -84.60, 42.26</div>
+              <div style="color: var(--ink-muted); font-weight: 600">NAD83 / WGS84 · Printable Mode</div>
+            </div>
+          </div>
+
+          <div class="map-placeholder-overlay">
+            <div class="map-watermark">
+              <div style="font-size: 14px; margin-bottom: 4px">
+                High-DPI River Corridor Map Frame (300 DPI Export Target)
+              </div>
+              <div style="font-weight: 500; font-size: 11px; color: var(--ink-muted)">
+                Capture from Mitten Coldwater with <code>?printable=1</code> enabled so county
+                private tax-parcel outlines and landowner names are automatically stripped, leaving
+                clean FO-200 stream lines, public vs. private land shading, Tier A/B/C launches,
+                coldwater feeders, dams, and nearby shops.
+              </div>
+            </div>
+          </div>
+
+          <div class="scale-bar-box">
+            <div id="scale-bar-title">Graphic Scale</div>
+            <div id="scale-track" class="scale-track">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div
+              id="scale-ticks"
+              style="display: flex; justify-content: space-between; margin-top: 2px; font-variant-numeric: tabular-nums"
+            >
+              <span>0</span><span>0.5</span><span>1</span><span>2 mi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Legends + Shops + Live QR -->
+        <aside class="sidebar">
+          <div class="card">
+            <h3>MI DNR FO-200 / FO-210 Stream Types</h3>
+            <div class="legend-grid">
+              <div class="legend-item"><span class="line-swatch" style="background: #0284c7"></span>Type 1 (Apr–Sep)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #0d9488"></span>Type 2 (Apr–Sep)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #2563eb"></span>Type 3 (Year-Round)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #4f46e5"></span>Type 4 (Year-Round)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #dc2626"></span>GR (Flies Only)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #059669"></span>BTRA (Brook Restor.)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #d97706"></span>RA (Research Area)</div>
+              <div class="legend-item"><span class="line-swatch" style="background: #06b6d4"></span>Coldwater Feeder</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Public vs. Private Land Shading</h3>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 10px">
+              <div class="legend-item">
+                <span class="box-swatch" style="background: rgba(22, 163, 74, 0.35)"></span>
+                <span><strong>State Forest / DNR Public</strong> (Open foot access)</span>
+              </div>
+              <div class="legend-item">
+                <span class="box-swatch" style="background: rgba(21, 128, 61, 0.55)"></span>
+                <span><strong>National Forest / Federal</strong> (USFS / PAD-US)</span>
+              </div>
+              <div class="legend-item">
+                <span class="box-swatch" style="background: rgba(217, 119, 6, 0.35); border-style: dashed"></span>
+                <span><strong>Commercial Forest (CFA)</strong> (Foot fishing only)</span>
+              </div>
+              <div class="legend-item">
+                <span class="box-swatch" style="background: #ffffff"></span>
+                <span><strong>Unshaded = Private Land</strong> (Stay in wet streambed / ROW)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Access &amp; River Feature Symbols</h3>
+            <div class="legend-grid">
+              <div class="legend-item"><span class="dot-swatch" style="background: #15803d"></span>Tier A Launch/ROW</div>
+              <div class="legend-item"><span class="dot-swatch" style="background: #0369a1"></span>Tier B Access</div>
+              <div class="legend-item"><span class="dot-swatch" style="background: #64748b"></span>Tier C Regional</div>
+              <div class="legend-item"><span class="dot-swatch" style="background: #b91c1c"></span>Dam / Tailwater</div>
+              <div class="legend-item"><span class="dot-swatch" style="background: #0891b2"></span>Cold Feeder Creek</div>
+              <div class="legend-item"><span class="dot-swatch" style="background: #c2410c"></span>Fly / Bait Shop</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Nearby Fly &amp; Bait Shops</h3>
+            <div id="p1-shops-list" style="font-size: 9.5px; line-height: 1.4"></div>
+          </div>
+
+          <div class="card" style="margin-top: auto">
+            <h3>Live USGS Gauge &amp; Official Regs</h3>
+            <div class="qr-row">
+              <div id="qr-slot" class="qr-placeholder" style="padding: 2px; overflow: hidden">
+                QR CODE<br />USGS + DNR
+              </div>
+              <div style="font-size: 9.5px; line-height: 1.35">
+                <div><strong data-field="gaugeTitle">USGS 04105000</strong></div>
+                <div style="color: var(--ink-muted)" data-field="gaugeUrl">
+                  waterdata.usgs.gov/monitoring-location/04105000/
+                </div>
+                <div style="margin-top: 3px">
+                  <strong>Regs:</strong> Michigan.gov/FishingGuide
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="sheet-footer">
+        <span data-field="attributionFooter">
+          Data sources: U.S. Geological Survey (USGS) &amp; Michigan DNR / State of Michigan GIS
+          Open Data. Independent project — not affiliated with or endorsed by the MI DNR or any
+          third-party mapping brand. Always verify current regulations at Michigan.gov/FishingGuide.
+        </span>
+        <strong style="white-space: nowrap">Page 1 of 2 · Map</strong>
+      </footer>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: REGULATIONS, 4-SEASON HATCHES, ACCESS GPS, TIPS & CATCH LOG   -->
+    <!-- ===================================================================== -->
+    <section class="sheet" id="page-2">
+      <header class="masthead">
+        <div>
+          <div class="brand-kicker">Mitten Coldwater · Field Reference &amp; Catch Log</div>
+          <h2 class="river-title" style="font-size: 20px" data-field="title">
+            South Branch Kalamazoo River
+          </h2>
+        </div>
+        <div class="meta-pills">
+          <span class="pill verified" data-field="verifiedBadge">DNR Regs Verified: 2026</span>
+          <span class="pill">Thermal Caution: Pause Trout &gt; 68°F</span>
+        </div>
+      </header>
+
+      <div class="page2-grid">
+        <!-- Left Column: Regs + 4-Season Hatch Chart -->
+        <div class="col-stack">
+          <div class="card">
+            <h3>Plain-English Michigan DNR Regulation Summary</h3>
+            <table id="p2-regs-table">
+              <thead>
+                <tr>
+                  <th>Stream Type</th>
+                  <th>Open / Possession</th>
+                  <th>Gear Rules</th>
+                  <th>Size &amp; Daily Limit</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="card" style="flex: 1">
+            <h3>4-Season Hatch &amp; Fly Pattern Chart</h3>
+            <table id="p2-hatch-table">
+              <thead>
+                <tr>
+                  <th style="width: 15%">Season</th>
+                  <th style="width: 24%">Key Hatches</th>
+                  <th style="width: 32%">Top Flies / Patterns</th>
+                  <th style="width: 29%">Field Notes</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Column: Ranked Access GPS + Cold Feeder Tips + Catch Log -->
+        <div class="col-stack">
+          <div class="card">
+            <h3>Ranked Public Access &amp; Bridge Crossings (GPS)</h3>
+            <table id="p2-access-table">
+              <thead>
+                <tr>
+                  <th style="width: 12%">Tier</th>
+                  <th style="width: 34%">Access Point</th>
+                  <th style="width: 24%">GPS (WGS84)</th>
+                  <th style="width: 30%">Notes</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Coldwater Feeders, Barriers &amp; Hidden-Spot Intel</h3>
+            <div id="p2-tips-body" style="font-size: 10px; line-height: 1.45"></div>
+          </div>
+
+          <div class="card" style="margin-top: auto">
+            <h3>Printable Field Catch-Log Strip (Waterproof Pencil / Pen)</h3>
+            <table class="catch-log-table">
+              <thead>
+                <tr>
+                  <th style="width: 14%">Date</th>
+                  <th style="width: 22%">Reach / Crossing</th>
+                  <th style="width: 11%">Temp °F</th>
+                  <th style="width: 18%">Species / Size</th>
+                  <th style="width: 20%">Fly / Lure</th>
+                  <th style="width: 15%">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span data-field="attributionFooter">
+          Data sources: U.S. Geological Survey (USGS) &amp; Michigan DNR / State of Michigan GIS
+          Open Data. Independent project — not affiliated with or endorsed by the MI DNR or any
+          third-party mapping brand. Always verify current regulations at Michigan.gov/FishingGuide.
+        </span>
+        <strong style="white-space: nowrap">Page 2 of 2 · Field Guide</strong>
+      </footer>
+    </section>
+
+    <script>
+      function setSheetSize(mode) {
+        document.body.classList.toggle('size-letter', mode === 'letter');
+        document.getElementById('btn-tabloid').classList.toggle('active', mode === 'tabloid');
+        document.getElementById('btn-letter').classList.toggle('active', mode === 'letter');
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderRiverSheet(data) {
+        document.title = `Mitten Coldwater — ${data.title} Printable Field Map`;
+        document.getElementById('loaded-slug-label').textContent = `Loaded: ${data.slug}.json`;
+
+        document.querySelectorAll('[data-field="title"]').forEach((el) => {
+          el.textContent = data.title;
+        });
+        document.querySelectorAll('[data-field="subtitle"]').forEach((el) => {
+          el.textContent = data.subtitle;
+        });
+        document.querySelectorAll('[data-field="counties"]').forEach((el) => {
+          el.textContent = `${(data.counties || []).join(' · ')} Co.`;
+        });
+        document.querySelectorAll('[data-field="huc8"]').forEach((el) => {
+          el.textContent = `HUC-8: ${data.huc8}`;
+        });
+        document.querySelectorAll('[data-field="verifiedBadge"]').forEach((el) => {
+          el.textContent = `DNR Regs Verified: ${data.lastVerifiedYear}`;
+        });
+        document.querySelectorAll('[data-field="bboxLabel"]').forEach((el) => {
+          if (Array.isArray(data.bbox) && data.bbox.length === 4) {
+            el.textContent = `BBOX: ${data.bbox[0]}, ${data.bbox[1]} → ${data.bbox[2]}, ${data.bbox[3]}`;
+          }
+        });
+        document.querySelectorAll('[data-field="gaugeTitle"]').forEach((el) => {
+          el.textContent = `USGS ${data.usgsGauge.siteCode} · ${data.usgsGauge.siteName}`;
+        });
+        document.querySelectorAll('[data-field="gaugeUrl"]').forEach((el) => {
+          el.textContent = data.usgsGauge.liveUrl.replace(/^https?:\/\//, '');
+        });
+        document.querySelectorAll('[data-field="attributionFooter"]').forEach((el) => {
+          el.textContent = data.attributionFooter;
+        });
+
+        // Page 1 Nearby Shops
+        const shopsEl = document.getElementById('p1-shops-list');
+        shopsEl.innerHTML = (data.nearbyShops || [])
+          .map(
+            (s) =>
+              `<div style="margin-bottom:4px"><strong>${esc(s.name)}</strong> (${esc(s.city)}) · ${esc(s.phone)}</div>`,
+          )
+          .join('');
+
+        // Page 2 Regs Table
+        const regsBody = document.querySelector('#p2-regs-table tbody');
+        regsBody.innerHTML = (data.regulations?.rules || [])
+          .map(
+            (r) => `<tr>
+              <td><strong style="color:${esc(r.color)}">${esc(r.label)}</strong></td>
+              <td>${esc(r.openSeason)}</td>
+              <td>${esc(r.gearRules)}</td>
+              <td>${esc(r.sizeLimits)}<br/>${esc(r.dailyLimit)}</td>
+            </tr>`,
+          )
+          .join('');
+
+        // Page 2 Hatch Table
+        const hatchBody = document.querySelector('#p2-hatch-table tbody');
+        hatchBody.innerHTML = (data.seasonalHatches || [])
+          .map(
+            (h) => `<tr>
+              <td><strong>${esc(h.season)}</strong><br/><span style="color:#64748b">${esc(h.months)}</span></td>
+              <td>${esc((h.hatches || []).join(', '))}</td>
+              <td>${esc((h.patterns || []).join(', '))}</td>
+              <td>${esc(h.note)}</td>
+            </tr>`,
+          )
+          .join('');
+
+        // Page 2 Access Table
+        const accessBody = document.querySelector('#p2-access-table tbody');
+        accessBody.innerHTML = (data.accessPoints || [])
+          .map((a) => {
+            const tierCls =
+              a.tier === 'Tier A' ? 'tier-a' : a.tier === 'Tier B' ? 'tier-b' : 'tier-c';
+            const unverified = a.verificationStatus
+              ? `<div class="unverified-tag">${esc(a.verificationStatus)}</div>`
+              : '';
+            return `<tr>
+              <td><span class="tier-badge ${tierCls}">${esc(a.tier)}</span></td>
+              <td><strong>${esc(a.name)}</strong><br/><span style="color:#64748b">${esc(a.type)}</span></td>
+              <td style="font-family:monospace;font-size:9px">${a.lat.toFixed(4)}, ${a.lng.toFixed(4)}</td>
+              <td>${esc(a.notes)}${unverified}</td>
+            </tr>`;
+          })
+          .join('');
+
+        // Page 2 Cold-Feeder Tips
+        const tipsEl = document.getElementById('p2-tips-body');
+        tipsEl.innerHTML = `
+          <div><strong>Prime Holding Water:</strong> ${esc(data.coldFeederTips?.primeLocations)}</div>
+          <div style="margin-top:4px"><strong>Cold-Feeder / Thermal Tip:</strong> ${esc(data.coldFeederTips?.hiddenSpotTip)}</div>
+          <div style="margin-top:4px"><strong>Dams &amp; Migration:</strong> ${esc(data.coldFeederTips?.damsAndBarriers)}</div>
+        `;
+      }
+
+      function updateDynamicScaleBar(bbox, capturedZoom) {
+        if (!Array.isArray(bbox) || bbox.length !== 4) return;
+        const [west, south, east, north] = bbox.map(Number);
+        if (![west, south, east, north].every(Number.isFinite) || east <= west) return;
+
+        const frameEl = document.querySelector('.map-frame');
+        const frameWidthPx = frameEl ? frameEl.getBoundingClientRect().width : 900;
+        const midLatRad = (((south + north) / 2) * Math.PI) / 180;
+        const groundWidthMiles = (east - west) * 69.172 * Math.cos(midLatRad);
+        const milesPerPx = groundWidthMiles / Math.max(frameWidthPx, 100);
+
+        const candidates = [0.25, 0.5, 1, 2, 4, 5, 10, 20, 40];
+        let bestMiles = candidates[candidates.length - 1];
+        for (const miles of candidates) {
+          const px = miles / milesPerPx;
+          if (px >= 95 && px <= 210) {
+            bestMiles = miles;
+            break;
+          }
+          if (px < 95) {
+            bestMiles = miles;
+          }
+        }
+        const barPx = Math.max(80, Math.min(220, Math.round(bestMiles / milesPerPx)));
+        const trackEl = document.getElementById('scale-track');
+        const ticksEl = document.getElementById('scale-ticks');
+        const titleEl = document.getElementById('scale-bar-title');
+
+        const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''));
+        if (trackEl) trackEl.style.width = `${barPx}px`;
+        if (ticksEl) {
+          ticksEl.style.width = `${barPx}px`;
+          ticksEl.innerHTML = `<span>0</span><span>${fmt(bestMiles / 4)}</span><span>${fmt(bestMiles / 2)}</span><span>${fmt(bestMiles)} mi</span>`;
+        }
+        if (titleEl) {
+          titleEl.textContent = Number.isFinite(capturedZoom)
+            ? `Graphic Scale · Z${capturedZoom.toFixed(1)}`
+            : 'Graphic Scale';
+        }
+        document.querySelectorAll('[data-field="bboxLabel"]').forEach((el) => {
+          el.textContent = `BBOX: ${west.toFixed(3)}, ${south.toFixed(3)} → ${east.toFixed(3)}, ${north.toFixed(3)}`;
+        });
+      }
+
+      (async function boot() {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get('river') || 'south-branch-kalamazoo';
+        const sizeParam = params.get('size');
+        if (sizeParam === 'letter' || sizeParam === 'tabloid') {
+          setSheetSize(sizeParam);
+        }
+
+        const mapImgUrl = params.get('mapImg');
+        let mapImgPromise = Promise.resolve();
+        if (mapImgUrl) {
+          const imgEl = document.getElementById('corridor-map-img');
+          const overlayEl = document.querySelector('.map-placeholder-overlay');
+          mapImgPromise = new Promise((resolve) => {
+            imgEl.onload = () => {
+              imgEl.classList.add('loaded');
+              if (overlayEl) overlayEl.classList.add('hidden');
+              resolve();
+            };
+            imgEl.onerror = () => resolve();
+            imgEl.src = mapImgUrl;
+          });
+        }
+
+        const qrSvgUrl = params.get('qrSvg');
+        let qrPromise = Promise.resolve();
+        if (qrSvgUrl) {
+          qrPromise = fetch(qrSvgUrl)
+            .then((r) => (r.ok ? r.text() : ''))
+            .then((svgMarkup) => {
+              if (svgMarkup && svgMarkup.includes('<svg')) {
+                const slot = document.getElementById('qr-slot');
+                if (slot) {
+                  slot.innerHTML = svgMarkup;
+                  const svgEl = slot.querySelector('svg');
+                  if (svgEl) {
+                    svgEl.style.width = '100%';
+                    svgEl.style.height = '100%';
+                    svgEl.style.display = 'block';
+                  }
+                }
+              }
+            })
+            .catch(() => {});
+        }
+
+        let riverBbox = null;
+        try {
+          const resp = await fetch(`./rivers/${encodeURIComponent(slug)}.json`);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const json = await resp.json();
+          riverBbox = json.bbox || null;
+          renderRiverSheet(json);
+        } catch {
+          document.getElementById('loaded-slug-label').textContent =
+            'Serve via local HTTP server (e.g. npx vite preview) to auto-load ./rivers/' +
+            slug +
+            '.json';
+        }
+
+        const capturedBboxParam = params.get('capturedBbox');
+        const capturedZoomParam = Number.parseFloat(params.get('capturedZoom') || '');
+        const effectiveBbox = capturedBboxParam
+          ? capturedBboxParam.split(',').map((n) => Number.parseFloat(n))
+          : riverBbox;
+
+        await Promise.all([mapImgPromise, qrPromise]);
+        updateDynamicScaleBar(effectiveBbox, capturedZoomParam);
+        window.__MITTEN_SHEET_READY = true;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.0.0",
+  "brand": "Mitten Coldwater",
+  "slug": "south-branch-kalamazoo",
+  "title": "South Branch Kalamazoo River",
+  "subtitle": "Groundwater-Influenced Southern Michigan Sand & Gravel Trout Stream (Landlocked Type 1)",
+  "counties": ["Calhoun", "Jackson", "Hillsdale"],
+  "region": "Southern Lower Peninsula",
+  "watershed": "Kalamazoo River Watershed",
+  "huc8": "04050003",
+  "bbox": [-84.98, 41.98, -84.60, 42.26],
+  "center": { "lat": 42.14, "lng": -84.78 },
+  "lastVerifiedYear": 2026,
+  "printableMode": true,
+  "dataHygieneNote": "Public vs. private land shading derived strictly from State of Michigan DNR / EGLE and federal open data. No county tax-parcel lines or private landowner names are included.",
+  "summary": "Groundwater-influenced southern Michigan sand/gravel trout stream in Calhoun, Jackson & Hillsdale counties — stocked and holdover Brown Trout upstream of multiple impassable Kalamazoo mainstem dams.",
+  "accessStyle": "Walk-in wading and bank fishing from county road crossings and small woodlot corridors.",
+  "primarySpecies": [
+    {
+      "name": "Brown Trout",
+      "likelihood": "Primary",
+      "holdingWater": "Undercut banks, deadfall logjams, shaded woodlot bends & bridge-scour pools",
+      "bestDates": "Last Sat in Apr – Sep 30 (Peak: May–Jun & Sep; watch >68°F in midsummer)",
+      "bestTimeOfDay": "First light & overcast evenings"
+    }
+  ],
+  "regulations": {
+    "primaryCode": "Type 1",
+    "officialGuideUrl": "https://www.michigan.gov/FishingGuide",
+    "lastVerifiedYear": 2026,
+    "rules": [
+      {
+        "code": "Type 1",
+        "label": "Type 1 Trout Stream",
+        "color": "#0284c7",
+        "openSeason": "Last Saturday in April – September 30",
+        "possessionSeason": "Last Saturday in April – September 30",
+        "gearRules": "All tackle types allowed (artificial lures, flies, natural bait)",
+        "sizeLimits": "Brook: 8\" · Brown: 8\" · Rainbow: 10\"",
+        "dailyLimit": "5 trout total (no more than 3 fish 15\" or larger)",
+        "notes": "Standard designated trout stream season. Confirm reach-specific boundaries in the current Michigan DNR Fishing Guide."
+      }
+    ]
+  },
+  "usgsGauge": {
+    "siteCode": "04105000",
+    "siteName": "Kalamazoo River at Marshall, MI (Nearest Regional Reference Gauge)",
+    "liveUrl": "https://waterdata.usgs.gov/monitoring-location/04105000/",
+    "thermalStressThresholdF": 68,
+    "verificationStatus": "UNVERIFIED — confirm closest active South Branch tributary gauge or Marshall mainstem correlation before commercial print"
+  },
+  "coldFeederTips": {
+    "primeLocations": "Shaded woodlot bends, outside undercut banks, and deeper bridge-scour pools along the designated Type 1 corridor.",
+    "hiddenSpotTip": "On warm July–August afternoons, fish right at dawn and target cold spring seeps and shaded logjams where Brown Trout escape peak afternoon heat.",
+    "damsAndBarriers": "Completely landlocked upstream of multiple impassable Kalamazoo River mainstem dams (Homer, Albion, Marshall, Morrow, Allegan) — no Great Lakes salmon or steelhead migration."
+  },
+  "seasonalHatches": [
+    {
+      "season": "Spring",
+      "months": "Late Apr – May",
+      "hatches": ["Hendrickson", "Blue-Winged Olive (BWO)", "Black & Tan Caddis"],
+      "patterns": ["Parachute Adams #14–#16", "Elk Hair Caddis #14–#16", "Pheasant Tail #14–#16", "Black/Olive Woolly Bugger #8"],
+      "note": "Opening weekend (last Sat in Apr) through May offers the coolest water and most aggressive stocked + holdover Brown Trout."
+    },
+    {
+      "season": "Summer",
+      "months": "Jun – Aug",
+      "hatches": ["Sulphurs", "Tan Caddis", "Terrestrials (Ants, Beetles, Hoppers)"],
+      "patterns": ["Foam Beetle / Ant #14–#16", "Hopper #10–#12", "Stimulator #14", "Olive Sculpin / Zonker #6–#8"],
+      "note": "Check water temp — pause trout fishing when water exceeds 68°F and focus on dawn spring-seep bends."
+    },
+    {
+      "season": "Fall",
+      "months": "Sep (Closes Sep 30 on Type 1)",
+      "hatches": ["Fall BWO", "Trico", "Small Tan Caddis"],
+      "patterns": ["BWO Comparadun #18–#20", "White/Rust Articulated Streamer #6", "Hare's Ear #14–#16"],
+      "note": "Type 1 season closes September 30. Early-to-late September cool fronts trigger pre-spawn Brown Trout streamer takes."
+    },
+    {
+      "season": "Winter",
+      "months": "Oct – Late Apr",
+      "hatches": ["Closed Season on Type 1 Streams"],
+      "patterns": ["CLOSED — Type 1 Trout Stream"],
+      "note": "Type 1 waters are closed to fishing from Oct 1 until the last Saturday in April. Verify current MI DNR Fishing Guide."
+    }
+  ],
+  "accessPoints": [
+    {
+      "tier": "Tier A",
+      "name": "Homer Mill Pond / M-60 Bridge Corridor (Homer, MI)",
+      "type": "Road Crossing / Public Park Area",
+      "lat": 42.1448,
+      "lng": -84.8089,
+      "parking": "Public roadside / municipal access near M-60 & Homer corridor",
+      "notes": "Key mid-corridor access hub. Stay strictly within public right-of-way and wet streambed where banks are private.",
+      "verificationStatus": "UNVERIFIED — field-verify exact parking pull-off & signage before commercial print"
+    },
+    {
+      "tier": "Tier B",
+      "name": "Concord / Pulaski Township Road Crossings (Jackson Co.)",
+      "type": "County Bridge Right-of-Way",
+      "lat": 42.1775,
+      "lng": -84.6428,
+      "parking": "Limited gravel shoulder pull-offs at county bridges",
+      "notes": "Upper groundwater-influenced Type 1 reaches; wade carefully inside legal wet streambed.",
+      "verificationStatus": "UNVERIFIED — field-verify specific county bridge GPS & ROW parking before commercial print"
+    },
+    {
+      "tier": "Tier B",
+      "name": "Mosherville / Litchfield Road Crossings (Hillsdale Co.)",
+      "type": "County Bridge Right-of-Way",
+      "lat": 42.0432,
+      "lng": -84.7568,
+      "parking": "Small rural bridge shoulders",
+      "notes": "Shaded headwater woodlot bends with cooler summer spring seeps.",
+      "verificationStatus": "UNVERIFIED — field-verify specific county bridge GPS & ROW parking before commercial print"
+    },
+    {
+      "tier": "Tier C",
+      "name": "Albion Confluence / Victory Park Corridor (Calhoun Co.)",
+      "type": "Municipal Park / Lower Confluence",
+      "lat": 42.2431,
+      "lng": -84.7530,
+      "parking": "Municipal park lot",
+      "notes": "Lower South Branch joining North Branch Kalamazoo in Albion; warmer summer water.",
+      "verificationStatus": "UNVERIFIED — confirm designated trout boundary terminus in FO-200 before commercial print"
+    }
+  ],
+  "nearbyShops": [
+    {
+      "name": "Knutson Sporting Goods & Bait",
+      "type": "Bait & Tackle",
+      "city": "Brooklyn / Jackson Area, MI",
+      "phone": "(517) 592-2786",
+      "notes": "South-central Michigan live bait, spinners, trout tackle & local reports."
+    },
+    {
+      "name": "D-Loop Outfitters / Kalamazoo Tackle",
+      "type": "Fly Shop",
+      "city": "Portage / Kalamazoo, MI",
+      "phone": "(269) 323-0000",
+      "notes": "SW Michigan spring creeks, Augusta Creek & Kalamazoo River tackle."
+    },
+    {
+      "name": "Schultz Outfitters",
+      "type": "Fly Shop",
+      "city": "Ypsilanti, MI",
+      "phone": "(734) 544-1761",
+      "notes": "SE Michigan fly shop, tying, Huron River & statewide trout gear."
+    }
+  ],
+  "attributionFooter": "Data sources: U.S. Geological Survey (USGS) & Michigan DNR / State of Michigan GIS Open Data. Independent project — not affiliated with or endorsed by the MI DNR or any third-party mapping brand. Always verify current regulations at Michigan.gov/FishingGuide."
+}
